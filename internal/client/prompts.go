@@ -140,6 +140,13 @@ func (c *Client) UpdatePrompt(ctx context.Context, id string, form PromptForm) (
 		return nil, err
 	}
 
+	var refreshed PromptModel
+	if ok, err := c.syncAccessGrants(ctx, fmt.Sprintf("prompts/id/%s/access/update", url.PathEscape(id)), nil, form.AccessControl, resp.AccessControl, &refreshed); err != nil {
+		return nil, err
+	} else if ok {
+		resp = refreshed
+	}
+
 	return &resp, nil
 }
 
