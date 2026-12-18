@@ -173,6 +173,13 @@ func (c *Client) UpdateTool(ctx context.Context, id string, form ToolForm) (*Too
 		return nil, err
 	}
 
+	var refreshed ToolModel
+	if ok, err := c.syncAccessGrants(ctx, "tools/id/"+url.PathEscape(id)+"/access/update", nil, form.AccessControl, resp.AccessControl, &refreshed); err != nil {
+		return nil, err
+	} else if ok {
+		resp = refreshed
+	}
+
 	return &resp, nil
 }
 

@@ -88,7 +88,7 @@ func promptTogglePartialFailureBackend(t *testing.T) *client.Client {
 		"access_grants":[{"principal_type":"group","principal_id":"g1","permission":"read"}]}`
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch {
-		case r.Method == http.MethodPost && (r.URL.Path == "/api/v1/prompts/create" || r.URL.Path == "/api/v1/prompts/id/p1/update"):
+		case r.Method == http.MethodPost && (r.URL.Path == "/api/v1/prompts/create" || r.URL.Path == "/api/v1/prompts/id/p1/update" || r.URL.Path == "/api/v1/prompts/id/p1/access/update"):
 			_, _ = w.Write([]byte(prompt))
 		case r.URL.Path == "/api/v1/prompts/id/p1/toggle":
 			http.Error(w, `{"detail":"toggle failed"}`, http.StatusInternalServerError)

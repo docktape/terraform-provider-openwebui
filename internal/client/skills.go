@@ -215,6 +215,13 @@ func (c *Client) UpdateSkill(ctx context.Context, id string, form SkillForm) (*S
 		return nil, err
 	}
 
+	var refreshed SkillModel
+	if ok, err := c.syncAccessGrants(ctx, "skills/id/"+url.PathEscape(id)+"/access/update", nil, form.AccessControl, resp.AccessControl, &refreshed); err != nil {
+		return nil, err
+	} else if ok {
+		resp = refreshed
+	}
+
 	return &resp, nil
 }
 

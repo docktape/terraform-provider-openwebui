@@ -89,6 +89,13 @@ func (c *Client) UpdateModel(ctx context.Context, id string, form ModelForm) (*M
 		return nil, err
 	}
 
+	var refreshed ModelResponse
+	if ok, err := c.syncAccessGrants(ctx, "models/model/access/update", map[string]any{"id": id, "name": form.Name}, form.AccessControl, resp.AccessControl, &refreshed); err != nil {
+		return nil, err
+	} else if ok {
+		resp = refreshed
+	}
+
 	return &resp, nil
 }
 

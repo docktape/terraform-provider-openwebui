@@ -181,6 +181,13 @@ func (c *Client) UpdateKnowledge(ctx context.Context, id string, form KnowledgeF
 		return nil, err
 	}
 
+	var refreshed KnowledgeResponse
+	if ok, err := c.syncAccessGrants(ctx, fmt.Sprintf("knowledge/%s/access/update", url.PathEscape(id)), nil, form.AccessControl, resp.AccessControl, &refreshed); err != nil {
+		return nil, err
+	} else if ok {
+		resp = refreshed
+	}
+
 	return &resp, nil
 }
 
