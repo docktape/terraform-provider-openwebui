@@ -197,6 +197,10 @@ func (r *toolResource) Create(ctx context.Context, req resource.CreateRequest, r
 		return
 	}
 
+	// Open WebUI rewrites plugin source on save; keep what was configured.
+	state.Content = plan.Content
+	resp.Diagnostics.Append(rememberServerContent(ctx, resp.Private, content)...)
+
 	state.ToolID = types.StringValue(created.ID)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
@@ -232,6 +236,11 @@ func (r *toolResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	// Keep the configured text while the server's normalised copy is unchanged.
+	kept, keepDiags := keepConfiguredContent(ctx, req.Private, state.Content, updated.Content)
+	resp.Diagnostics.Append(keepDiags...)
+	updated.Content = kept
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &updated)...)
 }
@@ -272,6 +281,10 @@ func (r *toolResource) Update(ctx context.Context, req resource.UpdateRequest, r
 	if resp.Diagnostics.HasError() {
 		return
 	}
+
+	// Open WebUI rewrites plugin source on save; keep what was configured.
+	state.Content = plan.Content
+	resp.Diagnostics.Append(rememberServerContent(ctx, resp.Private, updated.Content)...)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
