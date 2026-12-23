@@ -63,6 +63,7 @@ func (r *tasksConfigResource) Schema(_ context.Context, _ resource.SchemaRequest
 	}
 	resp.Schema = schema.Schema{
 		MarkdownDescription: "Manages Open WebUI's title/tag/autocomplete/follow-up task-model generation settings. This is a singleton resource.\n\n" +
+			"~> Requires Open WebUI v0.13.x or earlier. v0.14.0 removed `/api/v1/tasks/config`; use `openwebui_system_model_config` on v0.14.0+.\n\n" +
 			"~> This resource does a full-object update: any attribute not explicitly set in your configuration will be reset to its zero value (false/0/empty string) on every apply. Because prompt-template attributes are written verbatim, omitting them blanks the corresponding prompt on the server — set every template you rely on explicitly.",
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -102,9 +103,32 @@ func (r *tasksConfigResource) Configure(_ context.Context, req resource.Configur
 	}
 }
 
+// requireSupportedServer refuses to use the removed /api/v1/tasks/config
+// endpoint on Open WebUI v0.14.0+, where it falls through to the SPA and
+// returns HTML. Version lookup failures fall through to the old endpoint.
+func (r *tasksConfigResource) requireSupportedServer(ctx context.Context) diag.Diagnostics {
+	var diags diag.Diagnostics
+	version, err := r.client.GetVersion(ctx)
+	if err != nil {
+		return diags
+	}
+	if compareVersions(version, "0.14.0") >= 0 {
+		diags.AddError(
+			"openwebui_tasks_config is not supported on Open WebUI >= 0.14.0",
+			"Open WebUI 0.14.0 removed /api/v1/tasks/config and moved these settings to /api/v1/system_model/config. Use the openwebui_system_model_config resource instead.",
+		)
+	}
+	return diags
+}
+
 func (r *tasksConfigResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	if r.client == nil {
 		resp.Diagnostics.AddError("Unconfigured API client", "Expected provider to configure the Open WebUI client before managing tasks config.")
+		return
+	}
+
+	if diags := r.requireSupportedServer(ctx); diags.HasError() {
+		resp.Diagnostics.Append(diags...)
 		return
 	}
 
@@ -126,6 +150,11 @@ func (r *tasksConfigResource) Create(ctx context.Context, req resource.CreateReq
 func (r *tasksConfigResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	if r.client == nil {
 		resp.Diagnostics.AddError("Unconfigured API client", "Expected provider to configure the Open WebUI client before managing tasks config.")
+		return
+	}
+
+	if diags := r.requireSupportedServer(ctx); diags.HasError() {
+		resp.Diagnostics.Append(diags...)
 		return
 	}
 
@@ -161,6 +190,11 @@ func applyTasksConfig(ctx context.Context, apiClient *client.Client, plan tasksC
 func (r *tasksConfigResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
 	if r.client == nil {
 		resp.Diagnostics.AddError("Unconfigured API client", "Expected provider to configure the Open WebUI client before managing tasks config.")
+		return
+	}
+
+	if diags := r.requireSupportedServer(ctx); diags.HasError() {
+		resp.Diagnostics.Append(diags...)
 		return
 	}
 
