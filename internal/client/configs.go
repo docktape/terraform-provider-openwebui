@@ -103,6 +103,35 @@ type TaskConfigForm struct {
 	VoiceModePromptTemplate              *string `json:"VOICE_MODE_PROMPT_TEMPLATE"`
 }
 
+// SystemModelConfigForm captures Open WebUI v0.14.0+ system-model generation
+// settings. It replaces TaskConfigForm on servers that removed /tasks/config.
+type SystemModelConfigForm struct {
+	SystemModel                          *string        `json:"SYSTEM_MODEL"`
+	SystemModelExternal                  *string        `json:"SYSTEM_MODEL_EXTERNAL"`
+	SystemModelParams                    map[string]any `json:"SYSTEM_MODEL_PARAMS,omitempty"`
+	TitleGenerationModel                 string         `json:"TITLE_GENERATION_MODEL"`
+	FollowUpGenerationModel              string         `json:"FOLLOW_UP_GENERATION_MODEL"`
+	TagsGenerationModel                  string         `json:"TAGS_GENERATION_MODEL"`
+	QueryGenerationModel                 string         `json:"QUERY_GENERATION_MODEL"`
+	AutocompleteGenerationModel          string         `json:"AUTOCOMPLETE_GENERATION_MODEL"`
+	EnableTitleGeneration                bool           `json:"ENABLE_TITLE_GENERATION"`
+	TitleGenerationPromptTemplate        string         `json:"TITLE_GENERATION_PROMPT_TEMPLATE"`
+	ImagePromptGenerationPromptTemplate  string         `json:"IMAGE_PROMPT_GENERATION_PROMPT_TEMPLATE"`
+	EnableAutocompleteGeneration         bool           `json:"ENABLE_AUTOCOMPLETE_GENERATION"`
+	AutocompleteGenerationInputMaxLength *int64         `json:"AUTOCOMPLETE_GENERATION_INPUT_MAX_LENGTH"`
+	AutocompleteGenerationPromptTemplate string         `json:"AUTOCOMPLETE_GENERATION_PROMPT_TEMPLATE"`
+	TagsGenerationPromptTemplate         string         `json:"TAGS_GENERATION_PROMPT_TEMPLATE"`
+	FollowUpGenerationPromptTemplate     string         `json:"FOLLOW_UP_GENERATION_PROMPT_TEMPLATE"`
+	EnableFollowUpGeneration             bool           `json:"ENABLE_FOLLOW_UP_GENERATION"`
+	EnableTagsGeneration                 bool           `json:"ENABLE_TAGS_GENERATION"`
+	EnableSearchQueryGeneration          bool           `json:"ENABLE_SEARCH_QUERY_GENERATION"`
+	EnableRetrievalQueryGeneration       bool           `json:"ENABLE_RETRIEVAL_QUERY_GENERATION"`
+	QueryGenerationPromptTemplate        string         `json:"QUERY_GENERATION_PROMPT_TEMPLATE"`
+	ToolsFunctionCallingPromptTemplate   string         `json:"TOOLS_FUNCTION_CALLING_PROMPT_TEMPLATE"`
+	EnableVoiceModePrompt                bool           `json:"ENABLE_VOICE_MODE_PROMPT"`
+	VoiceModePromptTemplate              *string        `json:"VOICE_MODE_PROMPT_TEMPLATE"`
+}
+
 // PromptSuggestion captures a default prompt suggestion.
 type PromptSuggestion struct {
 	Title   []string `json:"title"`
@@ -318,6 +347,26 @@ func (c *Client) GetTasksConfig(ctx context.Context) (*TaskConfigForm, error) {
 func (c *Client) SetTasksConfig(ctx context.Context, form TaskConfigForm) (*TaskConfigForm, error) {
 	var resp TaskConfigForm
 	if err := c.do(ctx, http.MethodPost, "tasks/config/update", nil, form, &resp); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// GetSystemModelConfig retrieves Open WebUI v0.14.0+ system-model generation
+// settings.
+func (c *Client) GetSystemModelConfig(ctx context.Context) (*SystemModelConfigForm, error) {
+	var resp SystemModelConfigForm
+	if err := c.do(ctx, http.MethodGet, "system_model/config", nil, nil, &resp); err != nil {
+		return nil, err
+	}
+	return &resp, nil
+}
+
+// SetSystemModelConfig updates Open WebUI v0.14.0+ system-model generation
+// settings.
+func (c *Client) SetSystemModelConfig(ctx context.Context, form SystemModelConfigForm) (*SystemModelConfigForm, error) {
+	var resp SystemModelConfigForm
+	if err := c.do(ctx, http.MethodPost, "system_model/config/update", nil, form, &resp); err != nil {
 		return nil, err
 	}
 	return &resp, nil

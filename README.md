@@ -14,12 +14,14 @@ audio, tasks, and more) in any Open WebUI deployment.
 | Component      | Requirement                                             |
 | -------------- | ------------------------------------------------------- |
 | Terraform      | 1.6 or newer                                            |
-| Open WebUI     | v0.11.0 – v0.12.0                                       |
+| Open WebUI     | v0.11.0 – v0.14.0                                       |
 | Go             | 1.25+ (only required to build the provider)             |
 
 Attributes that need a newer Open WebUI than v0.11.0 (added in a later patch
-release or in v0.12.0) are marked optional and noted in their schema
-descriptions, so the provider keeps working against v0.11.0.
+release, v0.12.0, or v0.14.0) are marked optional and noted in their schema
+descriptions, so the provider keeps working against v0.11.0. On v0.14.0+ use
+`openwebui_system_model_config`; `openwebui_tasks_config` targets v0.13.x and
+earlier.
 
 ## Provider Configuration
 
@@ -75,7 +77,8 @@ variable "openwebui_token" {
 | `openwebui_terminal_servers_config`    | Terminal server connections                        |
 | `openwebui_code_execution_config`      | Code execution and interpreter settings            |
 | `openwebui_models_config`              | Default model ordering and default model settings  |
-| `openwebui_tasks_config`               | Title, tag, autocomplete, and follow-up generation |
+| `openwebui_tasks_config`               | Title, tag, autocomplete, and follow-up generation (Open WebUI ≤ 0.13.x) |
+| `openwebui_system_model_config`        | System-model generation settings (Open WebUI ≥ 0.14.0) |
 | `openwebui_chat_config`                | Chat context-compaction settings                   |
 | `openwebui_evaluation_arena_config`    | Evaluation arena settings                          |
 | `openwebui_subagents_config`           | Sub-agent orchestration settings                   |
